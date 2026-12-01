@@ -21,7 +21,7 @@ if __name__ == "__main__":
         day = "0" + day
     
 
-    dayImport:ModuleType = importlib.import_module(f"2025.{day}")
+    dayImport:ModuleType = importlib.import_module(f"2026.{day}")
 
     part1 = getattr(dayImport,"part1")
     part2 = getattr(dayImport,"part2")
