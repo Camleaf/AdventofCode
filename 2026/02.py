@@ -35,15 +35,6 @@ def part1():
     return total
 
 
-print_map = {
-    0:"r",
-    1:"o",
-    2:"y",
-    3:"g",
-    4:"b",
-    5:"v",
-}
-
 def part2():
     program = open("2026/inputs/02.txt","r").read()[:-1]
     waypoint_map = {

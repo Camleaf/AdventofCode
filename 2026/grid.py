@@ -46,3 +46,12 @@ class Grid:
         for row in range(self.num_rows):
             for col in range(self.num_cols):
                 yield (row, col)
+    '''
+    Gets (row,col) where grid[row][col] == val in indexes (row,col)
+    '''
+    def get_val_indicies(self,val:Any):
+        for row in range(self.num_rows):
+            for col in range(self.num_cols):
+                if (self._grid[row][col].val != val): continue
+
+                yield (row,col)

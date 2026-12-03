@@ -1,99 +1,36 @@
-from collections import Counter, defaultdict
+
+from grid import UP, DOWN, LEFT, RIGHT, CLOCKWISE_DIRS, Grid  
 
 
-
-
-def part1():
-    program = open("2026/inputs/02.txt","r").read()[:-1] # get rid of \n char at end of input
-
+def part1(f:str):
+    grid = Grid(open(f,"r").read())
     
-    waypoint_map = {
-        "r":1,
-        "o":2,
-        "y":3,
-        "g":4,
-        "b":5,
-        "v":6,
-    }
-
-
-    total:int = 0 # current index, also total distance travelled
-    current = "r"
-    
-    for waypoint in program:
-        a = waypoint_map[current]
-        b = waypoint_map[waypoint]
-        if (a==b):
-            total += 6
-        elif (a < b):
-            total += b-a
-        else:
-            total += b + 6-a
-
-        current = waypoint
-
-    return total
-
-
-print_map = {
-    0:"r",
-    1:"o",
-    2:"y",
-    3:"g",
-    4:"b",
-    5:"v",
-}
-
-def part2():
-    program = open("2026/inputs/02.txt","r").read()[:-1]
-    waypoint_map = {
-        "r":0,
-        "o":1,
-        "y":2,
-        "g":3,
-        "b":4,
-        "v":5,
-    }
-    
-    counter = {
-        i:0 for i,x in enumerate(waypoint_map)
-    }
-
-    for wp in program:
-        counter[waypoint_map[wp]] += 1
-
+    trees = list(grid.get_val_indicies("#"))
     
 
+    squares = 0
 
-    total:int = 0 # current index, also total distance travelled
-    current = waypoint_map["r"]
-    waypoints_searched = 0
-    while True:
-        idx = current
-        for i in range(6):
-            idx %= 6
-            if (counter[idx] == 0): 
-                idx -= 1
-                continue
-            
-            a = current
-            b = idx
-            if (a==b):
-                total += 6
-            elif (a < b):
-                total += b-a
-            else:
-                total += b + 6-a
+    for [row,col] in trees:
+        i = 1
+        while grid.in_bounds(row+i,col+i):
+            if grid.get_node_val(row+i,col) == "#" \
+                and grid.get_node_val(row,col+i) == "#" \
+                and grid.get_node_val(row+i,col+i) == "#":
+                squares += 1
+            i += 1
+    
 
-            waypoints_searched += 1
-            counter[idx] -= 1
-            current = idx 
-            break;
+    return squares 
 
-        if waypoints_searched >= len(program): break
+
+def part2(f:str):
+    program = open(f,"r").read()[:-1]
+        
+    total = 0
+
     return total
 
 
 if __name__ == "__main__":
-    print(part1())
-    print(part2())
+    print(part1("2026/inputs/03.txt"))
+    print(part2("2026/inputs/03.txt"))
