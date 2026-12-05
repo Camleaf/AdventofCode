@@ -1,4 +1,4 @@
-
+from collections import defaultdict, deque
 import math
 import re
 
@@ -42,9 +42,8 @@ def apply_operation(bt:Button, val:int)->int:
         case Btype.TRANSMUTE:
             return int(str(val).replace(str(bt.val1),str(bt.val2)))
 
+def build_buttons(raw_buttons:list[str])->tuple[list[Button],list[Button]]:
 
-def part1(f:str):
-    raw_buttons = list(open(f,"r").read()[:-1].split(" "))
     buttons:list[Button] = []
     starters:list[Button] = []
     for rbutton in raw_buttons:
@@ -75,6 +74,11 @@ def part1(f:str):
         buttons.append(Button(Btype.TRANSMUTE,int(b[0]),int(b[3])))
         if (int(b[0])==0):
             starters.append(buttons[-1]) # can start from 0 if a 0->x transmutation
+    return buttons,starters
+
+def part1(f:str):
+    raw_buttons = list(open(f,"r").read()[:-1].split(" "))
+    buttons, starters = build_buttons(raw_buttons)
     
     total = 0
     numset:list[int] = list([])
@@ -91,12 +95,37 @@ def part1(f:str):
     return sum(set(numset))
 
 def part2(f:str):
-    raw_buttons = list(open(f,"r").read().split(" "))
+    raw_buttons = list(open(f,"r").read()[:-1].split(" "))
+    buttons, starters = build_buttons(raw_buttons)
+    
+    total = 0
+    numdict:defaultdict[int,int] = defaultdict(int)
+    numset:list[int] = list([])
+    
 
-    return 0
+    for starter in starters:
+        num = apply_operation(starter,0)
+        queue:deque[int] = deque([])
+        queue.append(num)
+        
+        while queue:
+            num = queue.popleft()
+            if (numdict[num] != 0):
+                continue
+
+            numdict[num] += 1
+
+            for button in buttons:
+                num2 = apply_operation(button,num)
+                if (len(str(num2))>4): continue
+                queue.append(num2)
+
+        
+    #print(numdict.keys())
+    return sum(numdict.keys())
 
 if __name__ == "__main__":
-    print(part1("main.in"))
+    #print(part1("main.in"))
     #print(part2("main.in"))
-    #print(part1("2026/inputs/04.txt"))
-    #print(part2("2026/inputs/04.txt"))
+    print(part1("2026/inputs/05.txt"))
+    print(part2("2026/inputs/05.txt"))

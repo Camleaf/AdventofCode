@@ -41,9 +41,8 @@ def apply_operation(bt:Button, val:int)->int:
         case Btype.TRANSMUTE:
             return int(str(val).replace(str(bt.val1),str(bt.val2)))
 
+def build_buttons(raw_buttons:list[str])->tuple[list[Button],list[Button]]:
 
-def part1(f:str):
-    raw_buttons = list(open(f,"r").read()[:-1].split(" "))
     buttons:list[Button] = []
     starters:list[Button] = []
     for rbutton in raw_buttons:
@@ -74,6 +73,11 @@ def part1(f:str):
         buttons.append(Button(Btype.TRANSMUTE,int(b[0]),int(b[3])))
         if (int(b[0])==0):
             starters.append(buttons[-1]) # can start from 0 if a 0->x transmutation
+    return buttons,starters
+
+def part1(f:str):
+    raw_buttons = list(open(f,"r").read()[:-1].split(" "))
+    buttons, starters = build_buttons(raw_buttons)
     
     total = 0
     numset:list[int] = list([])
@@ -90,9 +94,22 @@ def part1(f:str):
     return sum(set(numset))
 
 def part2(f:str):
-    raw_buttons = list(open(f,"r").read().split(" "))
+    raw_buttons = list(open(f,"r").read()[:-1].split(" "))
+    buttons, starters = build_buttons(raw_buttons)
+    
+    total = 0
+    numset:list[int] = list([])
+    for starter in starters:
+        num = apply_operation(starter,0)
 
-    return 0
+        numset.append(num) 
+        for button in buttons:
+            num2 = apply_operation(button,num)
+            numset.append(num2) 
+            for button2 in  buttons:
+                num3 = apply_operation(button2,num2)
+                numset.append(num3) 
+    return sum(set(numset))
 
 if __name__ == "__main__":
     print(part1("main.in"))
