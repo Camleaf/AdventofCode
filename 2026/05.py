@@ -1,3 +1,4 @@
+from collections import defaultdict, deque
 import math
 import re
 
@@ -97,22 +98,31 @@ def part2(f:str):
     raw_buttons = list(open(f,"r").read()[:-1].split(" "))
     buttons, starters = build_buttons(raw_buttons)
     
-    total = 0
-    numset:list[int] = list([])
+    numdict:defaultdict[int,int] = defaultdict(int)
+    
+
     for starter in starters:
         num = apply_operation(starter,0)
+        queue:deque[int] = deque([])
+        queue.append(num)
+        
+        while queue:
+            num = queue.popleft()
+            if (numdict[num] != 0):
+                continue
 
-        numset.append(num) 
-        for button in buttons:
-            num2 = apply_operation(button,num)
-            numset.append(num2) 
-            for button2 in  buttons:
-                num3 = apply_operation(button2,num2)
-                numset.append(num3) 
-    return sum(set(numset))
+            numdict[num] += 1
+
+            for button in buttons:
+                num2 = apply_operation(button,num)
+                if (len(str(num2))>4): continue
+                queue.append(num2)
+
+        
+    return sum(numdict.keys())
 
 if __name__ == "__main__":
-    print(part1("main.in"))
+    #print(part1("main.in"))
     #print(part2("main.in"))
-    #print(part1("2026/inputs/04.txt"))
-    #print(part2("2026/inputs/04.txt"))
+    print(part1("2026/inputs/05.txt"))
+    print(part2("2026/inputs/05.txt"))
