@@ -2,75 +2,101 @@
 import math
 import re
 
-def is_tileable(barcode:str, tile:str):
+from enum import Enum
 
-    tiled = (tile * math.ceil(len(barcode)/len(tile)))[:len(barcode)]
+class Btype(Enum):
+    ADD = 1
+    MULT = 2
+    DIV = 3
+    OCT = 4
+    BKSP = 5
+    TRANSMUTE = 6
 
-    barcode = barcode.replace("?",".") # turn into regex pattern
-    
-    found = len(re.findall(barcode,tiled)) != 0
-
-    return found
-
-def merge_individual(target:str, m:str)->tuple[bool,str]:
-    res:str = ""
-    is_good:bool = True
-    for [t_letter,m_letter] in zip(target,m):
-        if t_letter == "?":
-            res += m_letter
-        elif m_letter == "?":
-            res += t_letter
-        elif m_letter != t_letter:
-            is_good = False
-            break
-        else:
-            res += t_letter # they are equal so doesn't matter
-    return (is_good,res)
+class Button:
+    val1:int
+    val2:int
+    tp:Btype
         
+    def __init__(self, tp:Btype, val1:int=0, val2:int=0, ):
+        self.val1 = val1
+        self.val2 = val2
+        self.tp = tp
 
-# true if mergeable, false else
-def build_merge_groups(barcode:str,group_width:int) -> bool:
-    
-    merged:str = "?"*group_width
-    for i in range(math.ceil(len(barcode)/group_width)):
-        group = ""
-        for j in range(i*group_width,(i+1)*group_width):
-            if (len(barcode) <= j):
-                group += "?"
-                continue
-            group += barcode[j]
-        [is_good, merged] = merge_individual(merged,group) 
-        if (not is_good):
-            return False
+def apply_operation(bt:Button, val:int)->int:
+    match (bt.tp):
+        case Btype.ADD:
+            return int(str(val) +str(bt.val1))
+        case Btype.MULT:
+            return val * bt.val1
 
-    if (not is_tileable(barcode, merged)):
-        return False
-    return True
+        case Btype.DIV:
+            return val // bt.val1
+
+        case Btype.OCT:
+            return int(oct(val)[2:])
+        
+        case Btype.BKSP:
+            if (len(str(val)) == 1):
+                return 0
+            return int(str(val)[:-1])
+        case Btype.TRANSMUTE:
+            return int(str(val).replace(str(bt.val1),str(bt.val2)))
 
 
 def part1(f:str):
-    dataset = open(f,"r").read().split("\n")[:-1]
-    instructions = 0
+    raw_buttons = list(open(f,"r").read()[:-1].split(" "))
+    buttons:list[Button] = []
+    starters:list[Button] = []
+    for rbutton in raw_buttons:
+        b = rbutton[1:-1]
+        
+        if (b == "bksp"):
+            buttons.append(Button(Btype.BKSP))
+            continue
+
+        if (b == "oct"):
+            buttons.append(Button(Btype.OCT))
+            continue
+
+        if (len(b)==1): # append 
+            buttons.append(Button(Btype.ADD,int(b)))
+            starters.append(buttons[-1])
+            continue
+
+        if (b[0]=="*"): #multiplication
+            buttons.append(Button(Btype.MULT,int(b[1])))
+            continue
+
+        if (b[0]=="/"): #division
+            buttons.append(Button(Btype.DIV,int(b[1])))
+            continue
+
+        # last case has to be transmutation
+        buttons.append(Button(Btype.TRANSMUTE,int(b[0]),int(b[3])))
+        if (int(b[0])==0):
+            starters.append(buttons[-1]) # can start from 0 if a 0->x transmutation
     
-    for line in dataset:
-        for i in range(1,len(line)+1):
-            if (build_merge_groups(line,i)):
-                instructions+=i
-                break
+    total = 0
+    numset:list[int] = list([])
+    for starter in starters:
+        num = apply_operation(starter,0)
 
-    return instructions
-
+        numset.append(num) 
+        for button in buttons:
+            num2 = apply_operation(button,num)
+            numset.append(num2) 
+            for button2 in  buttons:
+                num3 = apply_operation(button2,num2)
+                numset.append(num3) 
+    return sum(set(numset))
 
 def part2(f:str):
-    dataset = list(open(f,"r").read())
+    raw_buttons = list(open(f,"r").read().split(" "))
 
-    barcode = "".join([x for x in dataset if x != "\n"])
-    for i in range(1,len(barcode)+1):
-        if (build_merge_groups(barcode,i)):
-            return i
-    return -1 
-
+    return 0
 
 if __name__ == "__main__":
-    print(part1("2026/inputs/04.txt"))
-    print(part2("2026/inputs/04.txt"))
+    print(part1("main.in"))
+    #print(part2("main.in"))
+    #print(part1("2026/inputs/04.txt"))
+    #print(part2("2026/inputs/04.txt"))
