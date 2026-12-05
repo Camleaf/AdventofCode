@@ -98,9 +98,7 @@ def part2(f:str):
     raw_buttons = list(open(f,"r").read()[:-1].split(" "))
     buttons, starters = build_buttons(raw_buttons)
     
-    total = 0
     numdict:defaultdict[int,int] = defaultdict(int)
-    numset:list[int] = list([])
     
 
     for starter in starters:
@@ -121,7 +119,6 @@ def part2(f:str):
                 queue.append(num2)
 
         
-    #print(numdict.keys())
     return sum(numdict.keys())
 
 if __name__ == "__main__":
