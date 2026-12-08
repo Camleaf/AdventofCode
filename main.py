@@ -10,25 +10,53 @@ class Otp(Enum):
 class Operation:
     vals:list[str]
     tp:Otp
+    seen:int
         
     def __init__(self, tp:Otp, vals:list[str]):
         self.vals = vals
         self.tp = tp
-
+        self.seen = 0
 def execute_operation(coords:dict[str,tuple[int,int]], op:Operation)->dict[str,tuple[int,int]]:
-    if (op.tp == Otp.BETWEEN ):
+    if (op.tp == Otp.BETWEEN):
         
-        orig = coords[op.vals[1]]
-        orig2 = coords[op.vals[2]]
-        coords[op.vals[0]] = (
-                (orig[0]+orig2[0])//2,
-                (orig[1]+orig2[1])//2
-        )
-    else:
-        orig = coords[op.vals[3]]
-        coords[op.vals[0]] = (
-                orig[0]+int(op.vals[1]),
-                orig[1]+int(op.vals[2])
+        orig = coords.get(op.vals[1])
+        orig2 = coords.get(op.vals[2])
+        dest = op.vals[0]
+        reverse = False
+        # only one of two cases is possible here, so should be fine.
+        if (orig is None):
+            orig = coords[op.vals[0]]
+            dest = op.vals[1]
+            reverse = True
+        if (orig2 is None):
+            orig2 = orig
+            orig = coords[op.vals[0]]
+            dest = op.vals[2]
+            reverse = True
+        
+        if (not reverse):
+            coords[dest] = (
+                    (orig[0]+orig2[0])//2,
+                    (orig[1]+orig2[1])//2
+            )
+        else:
+            coords[dest] = (
+                (orig[0]*2)-orig2[0],
+                (orig[0]*2)-orig2[0],
+            )
+
+
+    else: # will need to check backwards logic
+        orig = coords.get(op.vals[3])
+        dest = op.vals[0]
+        fctr = 1
+        if (orig is None):
+            dest = op.vals[3]
+            orig = coords[op.vals[0]]
+            fctr = -1
+        coords[dest] = (
+                orig[0]+(int(op.vals[1])*fctr),
+                orig[1]+(int(op.vals[2])*fctr)
         )
     return coords
 
@@ -113,21 +141,25 @@ def part2(f:str):
     
     while ops:
         cur_op = ops.popleft()
-        if (cur_op.tp == Otp.BETWEEN and (cur_op.vals[1] in coords.keys() and cur_op.vals[2] in coords.keys())):
+        
+        if (cur_op.tp == Otp.BETWEEN and sum([cur_op.vals[0] in coords.keys(), cur_op.vals[1] in coords.keys(),cur_op.vals[2] in coords.keys()])>=2):
             coords = execute_operation(coords,cur_op)
-        elif (cur_op.tp == Otp.FROM and (cur_op.vals[3] in coords.keys())):
+        elif (cur_op.tp == Otp.FROM and (cur_op.vals[3] in coords.keys() or cur_op.vals[0] in coords.keys())):
             coords = execute_operation(coords,cur_op)
         else:
+            if (cur_op.seen != 10): continue
+            cur_op.seen += 1
             ops.append(cur_op)
             continue
         #if here, then op went thru
-        if cur_op.vals[0] == "X":
+        if "X" in cur_op.vals:
             break
+    print(coords)
     return coords["X"]
 
 
 if __name__ == "__main__":
     #print(part1("main.in"))
-    #print(part2("main.in"))
+    print(part2("main.in"))
     print(part1("2026/inputs/07.txt"))
     print(part2("2026/inputs/07.txt"))
